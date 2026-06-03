@@ -1,0 +1,234 @@
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0f0f1a;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #eaeaea;
+  padding: 16px;
+}
+
+/* ── Layout container ─────────────────────────────────────────────────────── */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 360px;
+}
+
+/* ── Title ────────────────────────────────────────────────────────────────── */
+h1 {
+  font-size: clamp(1.8rem, 8vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #e0e0e0;
+  text-shadow: 0 0 20px rgba(100, 160, 255, 0.3);
+}
+
+/* ── Status message ───────────────────────────────────────────────────────── */
+#status {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  min-height: 1.5rem;
+  color: #a0a8c0;
+  transition: color 0.35s ease;
+  text-align: center;
+}
+
+/* Colour the status to match the active player's symbol */
+#status.turn-x  { color: #4a90e2; }
+#status.turn-o  { color: #e25555; }
+#status.winner  { color: #2ecc71; }
+#status.loser   { color: #e25555; }
+#status.draw    { color: #a0a8c0; }
+
+/* Pulse animation for "your turn" */
+@keyframes pulse-text {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+
+#status.my-turn {
+  animation: pulse-text 1.4s ease-in-out infinite;
+}
+
+/* ── Find Game button ─────────────────────────────────────────────────────── */
+#find-game-btn {
+  position: relative;
+  padding: 0.75rem 2.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(135deg, #4a90e2, #7b5ea7);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  box-shadow: 0 4px 18px rgba(74, 144, 226, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 180px;
+}
+
+#find-game-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(74, 144, 226, 0.5);
+}
+
+#find-game-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(74, 144, 226, 0.3);
+}
+
+#find-game-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 2px 10px rgba(74, 144, 226, 0.2);
+}
+
+/* ── Spinner ──────────────────────────────────────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── Game board ───────────────────────────────────────────────────────────── */
+.board {
+  /* Fluid: fills container up to 300px, stays square */
+  --cell-size: min(30vw, 100px);
+
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  grid-template-rows:    repeat(3, var(--cell-size));
+  gap: 0;
+
+  border: 2px solid #2a2a4a;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Cells ────────────────────────────────────────────────────────────────── */
+.cell {
+  width:  var(--cell-size);
+  height: var(--cell-size);
+  background-color: #1a1a2e;
+  border: none;
+  border-right:  2px solid #2a2a4a;
+  border-bottom: 2px solid #2a2a4a;
+  cursor: pointer;
+
+  font-size: clamp(1.4rem, 6vw, 2.4rem);
+  font-weight: 700;
+  color: transparent;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: background-color 0.15s ease;
+}
+
+/* Remove extra borders on grid edges */
+.cell:nth-child(3n)  { border-right: none; }
+.cell:nth-child(n+7) { border-bottom: none; }
+
+/* Hover — only on empty, interactive cells */
+.cell:not(.taken):not(.board.disabled *):hover {
+  background-color: #22223a;
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+/* ── Symbol colours ───────────────────────────────────────────────────────── */
+.cell.x { color: #4a90e2; }
+.cell.o { color: #e25555; }
+
+/* ── Pop-in animation ─────────────────────────────────────────────────────── */
+@keyframes pop-in {
+  0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+  65%  { transform: scale(1.18) rotate(2deg); }
+  100% { transform: scale(1)   rotate(0deg); opacity: 1; }
+}
+
+.cell.x,
+.cell.o {
+  animation: pop-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* ── Winner cell highlight ────────────────────────────────────────────────── */
+@keyframes winner-glow {
+  0%, 100% { box-shadow: inset 0 0 12px rgba(46, 204, 113, 0.35); }
+  50%       { box-shadow: inset 0 0 24px rgba(46, 204, 113, 0.65); }
+}
+
+.cell.winner {
+  background-color: #182b1a;
+  animation: winner-glow 1.2s ease-in-out infinite;
+  /* override pop-in on newly placed winner cell */
+  animation-name: winner-glow;
+}
+
+/* ── Disabled board ───────────────────────────────────────────────────────── */
+.board.disabled .cell:not(.taken) {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ── Play Again button ────────────────────────────────────────────────────── */
+#play-again-btn {
+  padding: 0.65rem 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(135deg, #2ecc71, #1a9955);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 16px rgba(46, 204, 113, 0.3);
+}
+
+#play-again-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(46, 204, 113, 0.45);
+}
+
+#play-again-btn:active {
+  transform: translateY(0);
+}
+
+/* ── Utility ──────────────────────────────────────────────────────────────── */
+.hidden {
+  display: none;
+}
